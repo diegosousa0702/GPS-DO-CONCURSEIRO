@@ -1,0 +1,862 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPS do Concurseiro — App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* =============================================
+       RESET E VARIÁVEIS
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+    :root {
+      --vermelho: #e11d48;
+      --vermelho-escuro: #9f1239;
+      --vermelho-claro: #fb7185;
+      --preto: #000000;
+      --preto-suave: #0a0a0a;
+      --preto-card: #111111;
+      --preto-borda: #1f1f1f;
+      --cinza-escuro: #1a1a1a;
+      --cinza-medio: #2a2a2a;
+      --cinza-texto: #888888;
+      --cinza-claro: #bbbbbb;
+      --branco: #ffffff;
+      --fonte: 'Inter', sans-serif;
+      --raio: 12px;
+      --raio-grande: 18px;
+      --transicao: all 0.2s ease;
+    }
+
+
+    html, body {
+      font-family: var(--fonte);
+      background: var(--preto);
+      color: var(--branco);
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+
+    /* =============================================
+       TELA DE LOGIN
+    ============================================= */
+    #tela-login {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--preto);
+      position: relative;
+      overflow: hidden;
+    }
+
+
+    #tela-login::before {
+      content: '';
+      position: absolute;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(225,29,72,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+
+    .login-box {
+      background: var(--preto-card);
+      border: 1px solid var(--preto-borda);
+      border-radius: var(--raio-grande);
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+
+    .login-logo-icone {
+      width: 38px; height: 38px;
+      background: var(--vermelho);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+
+
+    .login-titulo {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+
+    .login-subtitulo {
+      font-size: 14px;
+      color: var(--cinza-texto);
+      margin-bottom: 28px;
+    }
+
+
+    .campo-grupo {
+      margin-bottom: 16px;
+    }
+
+
+    .campo-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cinza-claro);
+      margin-bottom: 8px;
+    }
+
+
+    .campo-input {
+      width: 100%;
+      background: var(--cinza-escuro);
+      border: 1px solid var(--preto-borda);
+      border-radius: var(--raio);
+      padding: 13px 16px;
+      font-family: var(--fonte);
+      font-size: 15px;
+      color: var(--branco);
+      outline: none;
+      transition: var(--transicao);
+    }
+
+
+    .campo-input:focus {
+      border-color: var(--vermelho);
+      background: #1a0008;
+    }
+
+
+    .campo-input::placeholder {
+      color: #444;
+    }
+
+
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      background: var(--vermelho);
+      color: var(--branco);
+      border: none;
+      border-radius: var(--raio);
+      font-family: var(--fonte);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: var(--transicao);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+
+    .btn-login:hover { background: #c81a40; }
+    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+
+
+    .login-rodape {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--cinza-texto);
+    }
+
+
+    .login-rodape a {
+      color: var(--vermelho-claro);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+
+    .mensagem-erro {
+      background: rgba(225,29,72,0.1);
+      border: 1px solid rgba(225,29,72,0.3);
+      border-radius: var(--raio);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--vermelho-claro);
+      margin-top: 14px;
+      display: none;
+    }
+
+
+    /* =============================================
+       APP PRINCIPAL
+    ============================================= */
+    #tela-app {
+      display: none;
+      min-height: 100vh;
+      background: var(--preto);
+    }
+
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--preto-borda);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+
+    .topbar-logo-icone {
+      width: 30px; height: 30px;
+      background: var(--vermelho);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+    }
+
+
+    .topbar-direita {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+
+    .badge-plano {
+      background: rgba(225,29,72,0.15);
+      color: var(--vermelho-claro);
+      border: 1px solid rgba(225,29,72,0.3);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+
+    .btn-sair {
+      background: var(--cinza-escuro);
+      border: 1px solid var(--preto-borda);
+      border-radius: 8px;
+      color: var(--cinza-texto);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: var(--fonte);
+      transition: var(--transicao);
+    }
+
+
+    .btn-sair:hover { color: var(--branco); border-color: var(--cinza-medio); }
+
+
+    /* Conteúdo do app */
+    .app-conteudo {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+
+    /* Saudação */
+    .saudacao {
+      margin-bottom: 28px;
+    }
+
+
+    .saudacao h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+
+    .saudacao p {
+      font-size: 14px;
+      color: var(--cinza-texto);
+    }
+
+
+    /* Grid de cards de status */
+    .grid-status {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+
+    .card-status {
+      background: var(--preto-card);
+      border: 1px solid var(--preto-borda);
+      border-radius: var(--raio);
+      padding: 20px;
+    }
+
+
+    .card-status-numero {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+
+    .card-status-label {
+      font-size: 12px;
+      color: var(--cinza-texto);
+      font-weight: 500;
+    }
+
+
+    /* Seção do plano do dia */
+    .secao-titulo {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+
+    /* Card de matéria */
+    .card-materia {
+      background: var(--preto-card);
+      border: 1px solid var(--preto-borda);
+      border-radius: var(--raio);
+      padding: 20px;
+      margin-bottom: 12px;
+      transition: var(--transicao);
+    }
+
+
+    .card-materia:hover {
+      border-color: rgba(225,29,72,0.25);
+    }
+
+
+    .card-materia-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+
+    .card-materia-nome {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+
+    .tag-prioridade {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+
+    .tag-alta { background: rgba(225,29,72,0.15); color: var(--vermelho-claro); }
+    .tag-media { background: rgba(234,179,8,0.12); color: #fbbf24; }
+    .tag-baixa { background: rgba(34,197,94,0.1); color: #4ade80; }
+
+
+    .card-materia-detalhe {
+      font-size: 13px;
+      color: var(--cinza-texto);
+      margin-bottom: 12px;
+    }
+
+
+    .barra-progresso-bg {
+      height: 5px;
+      background: var(--cinza-medio);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+
+    .barra-progresso-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--vermelho);
+      transition: width 0.5s ease;
+    }
+
+
+    .card-materia-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+
+    .card-materia-tempo {
+      font-size: 12px;
+      color: var(--cinza-texto);
+    }
+
+
+    .btn-concluir {
+      background: var(--cinza-escuro);
+      border: 1px solid var(--preto-borda);
+      border-radius: 7px;
+      color: var(--cinza-claro);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-family: var(--fonte);
+      transition: var(--transicao);
+    }
+
+
+    .btn-concluir:hover {
+      background: rgba(225,29,72,0.15);
+      border-color: rgba(225,29,72,0.3);
+      color: var(--vermelho-claro);
+    }
+
+
+    .btn-concluir.concluido {
+      background: rgba(34,197,94,0.1);
+      border-color: rgba(34,197,94,0.3);
+      color: #4ade80;
+      cursor: default;
+    }
+
+
+    /* Formulário de novo concurso */
+    .card-formulario {
+      background: var(--preto-card);
+      border: 1px solid var(--preto-borda);
+      border-radius: var(--raio-grande);
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+
+    .formulario-titulo {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+
+    .formulario-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+
+    .campo-select {
+      width: 100%;
+      background: var(--cinza-escuro);
+      border: 1px solid var(--preto-borda);
+      border-radius: var(--raio);
+      padding: 11px 14px;
+      font-family: var(--fonte);
+      font-size: 14px;
+      color: var(--branco);
+      outline: none;
+      transition: var(--transicao);
+      cursor: pointer;
+    }
+
+
+    .campo-select:focus { border-color: var(--vermelho); }
+    .campo-select option { background: var(--cinza-escuro); }
+
+
+    .btn-gerar {
+      width: 100%;
+      padding: 13px;
+      background: var(--vermelho);
+      color: var(--branco);
+      border: none;
+      border-radius: var(--raio);
+      font-family: var(--fonte);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transicao);
+    }
+
+
+    .btn-gerar:hover { background: #c81a40; }
+
+
+    /* Banner de upgrade */
+    .banner-upgrade {
+      background: linear-gradient(135deg, #1a0008, #110006);
+      border: 1px solid rgba(225,29,72,0.35);
+      border-radius: var(--raio-grande);
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+
+    .banner-upgrade h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+
+    .banner-upgrade p {
+      font-size: 13px;
+      color: var(--cinza-claro);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+
+    .banner-upgrade-botoes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+
+    .btn-upgrade {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: var(--fonte);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: var(--transicao);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+
+    .btn-upgrade-basico {
+      background: var(--cinza-escuro);
+      color: var(--branco);
+      border: 1px solid rgba(225,29,72,0.3);
+    }
+
+
+    .btn-upgrade-pro {
+      background: var(--vermelho);
+      color: var(--branco);
+    }
+
+
+    .btn-upgrade-elite {
+      background: var(--cinza-escuro);
+      color: var(--branco);
+      border: 1px solid rgba(225,29,72,0.3);
+    }
+
+
+    .btn-upgrade:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+
+    /* Dica do GPS */
+    .card-dica {
+      background: var(--preto-card);
+      border: 1px solid rgba(225,29,72,0.2);
+      border-radius: var(--raio);
+      padding: 18px;
+      margin-bottom: 28px;
+    }
+
+
+    .dica-header {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--vermelho-claro);
+      margin-bottom: 8px;
+    }
+
+
+    .dica-texto {
+      font-size: 14px;
+      color: var(--cinza-claro);
+      line-height: 1.6;
+    }
+
+
+    /* Bloqueio de feature */
+    .feature-bloqueada {
+      position: relative;
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+
+    .feature-bloqueada-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.5);
+      border-radius: var(--raio);
+      backdrop-filter: blur(2px);
+      pointer-events: all;
+      cursor: pointer;
+    }
+
+
+    .feature-bloqueada-overlay span {
+      background: var(--preto-card);
+      border: 1px solid rgba(225,29,72,0.4);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--vermelho-claro);
+    }
+
+
+    /* Loading */
+    #tela-loading {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--preto);
+      flex-direction: column;
+      gap: 16px;
+    }
+
+
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--preto-borda);
+      border-top-color: var(--vermelho);
+      border-radius: 50%;
+      animation: girar 0.8s linear infinite;
+    }
+
+
+    @keyframes girar { to { transform: rotate(360deg); } }
+
+
+    .loading-texto {
+      font-size: 14px;
+      color: var(--cinza-texto);
+    }
+
+
+    /* Responsivo */
+    @media (max-width: 600px) {
+      .formulario-grid { grid-template-columns: 1fr; }
+      .login-box { padding: 32px 24px; }
+      .app-conteudo { padding: 20px 16px 60px; }
+      .banner-upgrade-botoes { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+
+  <!-- LOADING -->
+  <div id="tela-loading">
+    <div class="spinner"></div>
+    <p class="loading-texto">Carregando...</p>
+  </div>
+
+
+  <!-- LOGIN -->
+  <div id="tela-login" style="display:none;">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-logo-icone">🧭</div>
+        GPS do Concurseiro
+      </div>
+      <h1 class="login-titulo">Bem-vindo de volta</h1>
+      <p class="login-subtitulo">Entre com seu e-mail e senha para continuar.</p>
+
+
+      <div class="campo-grupo">
+        <label class="campo-label" for="login-email">E-mail</label>
+        <input class="campo-input" type="email" id="login-email" placeholder="seu@email.com" autocomplete="email" />
+      </div>
+
+
+      <div class="campo-grupo">
+        <label class="campo-label" for="login-senha">Senha</label>
+        <input class="campo-input" type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+
+
+      <button class="btn-login" id="btn-entrar" onclick="fazerLogin()">
+        <span id="login-texto-btn">Entrar</span>
+      </button>
+
+
+      <div class="mensagem-erro" id="erro-login"></div>
+
+
+      <div class="login-rodape">
+        Não tem conta? <a href="#" onclick="entrarGratis()">Criar conta grátis</a>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- APP -->
+  <div id="tela-app">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-logo">
+        <div class="topbar-logo-icone">🧭</div>
+        GPS do Concurseiro
+      </div>
+      <div class="topbar-direita">
+        <span class="badge-plano" id="badge-plano-atual">Free</span>
+        <button class="btn-sair" onclick="sair()">Sair</button>
+      </div>
+    </div>
+
+
+    <!-- Conteúdo -->
+    <div class="app-conteudo">
+
+
+      <!-- Saudação -->
+      <div class="saudacao">
+        <h1 id="texto-saudacao">Olá! 👋</h1>
+        <p id="texto-data-hoje"></p>
+      </div>
+
+
+      <!-- Dica do GPS -->
+      <div class="card-dica">
+        <div class="dica-header">🧭 Dica do GPS</div>
+        <p class="dica-texto" id="dica-do-gps">
+          Configure seu primeiro concurso abaixo para receber seu plano de estudos personalizado.
+        </p>
+      </div>
+
+
+      <!-- Status -->
+      <div class="grid-status">
+        <div class="card-status">
+          <div class="card-status-numero" style="color: var(--vermelho);" id="stat-dias">–</div>
+          <div class="card-status-label">Dias até a prova</div>
+        </div>
+        <div class="card-status">
+          <div class="card-status-numero" id="stat-horas">0h</div>
+          <div class="card-status-label">Estudadas hoje</div>
+        </div>
+        <div class="card-status">
+          <div class="card-status-numero" id="stat-sequencia">0</div>
+          <div class="card-status-label">Dias seguidos 🔥</div>
+        </div>
+        <div class="card-status">
+          <div class="card-status-numero" id="stat-questoes">0</div>
+          <div class="card-status-label">Questões hoje</div>
+        </div>
+      </div>
+
+
+      <!-- Formulário de concurso -->
+      <div class="card-formulario">
+        <div class="formulario-titulo">🎯 Configure seu concurso</div>
+        <div class="formulario-grid">
+          <div>
+            <label class="campo-label">Concurso / Órgão</label>
+            <input class="campo-input" type="text" id="campo-concurso" placeholder="Ex: PRF, INSS, TRF..." />
+          </div>
+          <div>
+            <label class="campo-label">Banca organizadora</label>
+            <select class="campo-select" id="campo-banca">
+              <option value="">Selecione...</option>
+              <option>CESPE / CEBRASPE</option>
+              <option>FCC</option>
+              <option>FGV</option>
+              <option>Quadrix</option>
+              <option>VUNESP</option>
+              <option>IBGE / IBFC</option>
+              <option>Outra</option>
+            </select>
+          </div>
+          <div>
+            <label class="campo-label">Data da prova</label>
+            <input class="campo-input" type="date" id="campo-data-prova" />
+          </div>
+          <div>
+            <label class="campo-label">Horas disponíveis/dia</label>
+            <select class="campo-select" id="campo-horas">
+              <option value="1">1 hora</option>
+              <option value="2">2 horas</option>
+              <option value="3" selected>3 horas</option>
+              <option value="4">4 horas</option>
+              <option value="5">5+ horas</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-gerar" onclick="gerarPlano()">🚀 Gerar meu plano de estudos</button>
+      </div>
+
+
+      <!-- Plano do dia -->
+      <div id="secao-plano-dia" style="display:none;">
+        <div class="secao-titulo">📅 Plano de hoje</div>
+        <div id="lista-materias"></div>
+      </div>
+
+
+      <!-- Banner de upgrade (só aparece no free) -->
+      <div class="banner-upgrade" id="banner-upgrade" style="display:none;">
+        <h3>🚀 Desbloqueie todo o potencial do GPS</h3>
+        <p>No plano gratuito você tem acesso básico. Com o plano pago, receba análise por banca, revisão espaçada automática, simulados e muito mais.</p>
+        <div class="banner-upgrade-botoes">
+          <a href="LINK_BASIC_MP" class="btn-upgrade btn-upgrade-basico">Basic — R$29,90/mês</a>
+          <a href="LINK_PRO_MP" class="btn-upgrade btn-upgrade-pro">⭐ Pro — R$69,90/mês</a>
+          <a href="LINK_ELITE_MP" class="btn-upg
